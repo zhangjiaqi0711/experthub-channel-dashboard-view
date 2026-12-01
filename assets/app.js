@@ -41,6 +41,10 @@ const OFFICIAL_FIELDS = [
 ];
 
 const $ = (id) => document.getElementById(id);
+const PLATFORM_COLLATOR = new Intl.Collator("zh-CN-u-co-pinyin", {
+  sensitivity: "base",
+  numeric: true,
+});
 
 function formatNumber(value) {
   return Number.isFinite(value) ? new Intl.NumberFormat("zh-CN").format(value) : "—";
@@ -136,9 +140,12 @@ function derivedRows() {
 
 function populateFilters() {
   const dates = state.data.history || [];
-  const activePlatforms = state.data.platforms.filter(
-    (item) => Number.isFinite(item.registered) && item.registered > 1,
-  );
+  const activePlatforms = state.data.platforms
+    .filter((item) => Number.isFinite(item.registered) && item.registered > 1)
+    .slice()
+    .sort((left, right) =>
+      PLATFORM_COLLATOR.compare(left.platform, right.platform),
+    );
   $("dateFilter").innerHTML = [
     '<option value="latest">最新统计</option>',
     ...dates
@@ -346,7 +353,10 @@ function sortRows(rows) {
     const left = a[key];
     const right = b[key];
     if (typeof left === "string" || typeof right === "string") {
-      return String(left || "").localeCompare(String(right || ""), "zh-CN") * multiplier;
+      return PLATFORM_COLLATOR.compare(
+        String(left || ""),
+        String(right || ""),
+      ) * multiplier;
     }
     const leftNumber = Number.isFinite(left) ? left : -Infinity;
     const rightNumber = Number.isFinite(right) ? right : -Infinity;
