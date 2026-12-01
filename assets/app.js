@@ -402,7 +402,8 @@ function showDetail(platformName) {
   const row = state.data.platforms.find((item) => item.platform === platformName);
   if (!row) return;
   $("detailPanel").hidden = false;
-  $("detailTitle").textContent = `${row.platform} · 领域与分数等级`;
+  $("detailTitle").textContent =
+    `${row.platform} · 领域与评分等级（按领域计次）`;
   const maxPeople = Math.max(...row.fields.map((field) => field.people), 1);
   $("fieldBreakdown").innerHTML = row.fields.length
     ? row.fields
@@ -455,10 +456,10 @@ function exportCsv() {
     "推荐码注册",
     "渠道推荐专家",
     "转化率",
-    "S等级",
-    "A等级",
-    "B等级",
-    "C等级",
+    "S等级领域计次",
+    "A等级领域计次",
+    "B等级领域计次",
+    "C等级领域计次",
     "一级领域",
   ];
   const lines = derivedRows().map((row) => [
