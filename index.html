@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="dashboard-mode" content="protected" />
+    <title>渠道转化率看板</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <section id="authGate" class="auth-gate" hidden>
+      <form id="authForm" class="auth-card">
+        <p class="eyebrow">ExpertHub · 受保护看板</p>
+        <h1>渠道转化率看板</h1>
+        <p>请输入访问密码。数据将在当前浏览器中解密，不会上传密码。</p>
+        <label for="accessPassword">访问密码</label>
+        <input
+          id="accessPassword"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <button id="unlockButton" class="primary-button" type="submit">
+          查看看板
+        </button>
+        <p id="authError" class="auth-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">ExpertHub · 渠道运营</p>
+        <h1>渠道转化率看板</h1>
+        <p class="subtitle">推荐码注册 → 渠道推荐专家的转化与领域质量</p>
+      </div>
+      <div class="topbar-actions">
+        <div id="freshness" class="freshness">正在加载数据</div>
+        <button id="refreshButton" class="primary-button" type="button">
+          立即更新
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="statusBanner" class="status-banner" hidden></section>
+
+      <section class="filter-bar" aria-label="筛选条件">
+        <label>
+          日期
+          <select id="dateFilter"></select>
+        </label>
+        <label>
+          平台
+          <select id="platformFilter"></select>
+        </label>
+        <label>
+          领域
+          <select id="fieldFilter"></select>
+        </label>
+        <button id="resetFilters" class="text-button" type="button">重置</button>
+        <button id="exportCsv" class="secondary-button" type="button">
+          导出当前明细
+        </button>
+      </section>
+
+      <section class="kpi-grid" aria-label="核心指标">
+        <article class="kpi kpi-primary">
+          <span>推荐码注册人数</span>
+          <strong id="registeredKpi">—</strong>
+          <small>所选平台累计注册</small>
+        </article>
+        <article class="kpi">
+          <span>渠道推荐专家</span>
+          <strong id="expertsKpi">—</strong>
+          <small>人员总览去重人数</small>
+        </article>
+        <article class="kpi">
+          <span>注册→专家转化率</span>
+          <strong id="conversionKpi">—</strong>
+          <small>渠道推荐专家 ÷ 推荐码注册</small>
+        </article>
+        <article class="kpi">
+          <span>当日新增注册</span>
+          <strong id="dailyKpi">—</strong>
+          <small id="dailyKpiCaption">最近统计日</small>
+        </article>
+      </section>
+
+      <section class="analysis-grid">
+        <article class="panel trend-panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">时间趋势</p>
+              <h2>累计注册与每日新增</h2>
+            </div>
+            <div class="legend" aria-label="图例">
+              <span><i class="legend-line"></i>累计注册</span>
+              <span><i class="legend-bar"></i>每日新增</span>
+            </div>
+          </div>
+          <div id="trendChart" class="chart" aria-label="注册趋势图"></div>
+          <p class="chart-note">
+            来源：每日“立即更新”生成的TLabel注册快照；同一天重复更新会覆盖当天数据。
+          </p>
+        </article>
+
+        <article class="panel ranking-panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">平台对比</p>
+              <h2>转化率排行</h2>
+            </div>
+          </div>
+          <div id="rankingChart" class="ranking-chart"></div>
+          <p class="chart-note">仅展示同时存在注册分母和人员数据的平台。</p>
+        </article>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="section-heading table-heading">
+          <div>
+            <p class="section-kicker">渠道明细</p>
+            <h2>平台漏斗与质量分布</h2>
+          </div>
+          <p id="tableCount" class="table-count"></p>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="platform">平台</th>
+                <th data-sort="fieldDirection">平台方向</th>
+                <th data-sort="registered">推荐码注册</th>
+                <th data-sort="experts">渠道推荐专家</th>
+                <th data-sort="conversionRate">转化率</th>
+                <th>S/A/B/C等级</th>
+                <th>一级领域</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="platformTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="detailPanel" class="panel detail-panel" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">平台下钻</p>
+            <h2 id="detailTitle">领域与分数等级</h2>
+          </div>
+          <button id="closeDetail" class="text-button" type="button">关闭</button>
+        </div>
+        <div class="detail-grid">
+          <div>
+            <h3>一级领域人数占比</h3>
+            <div id="fieldBreakdown"></div>
+            <p class="chart-note">
+              多领域专家在每个领域均计1人，因此领域占比合计可能超过100%。
+            </p>
+          </div>
+          <div>
+            <h3>分数等级分布</h3>
+            <div id="gradeBreakdown"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>智囊团 ExpertHub</span>
+      <span id="sourceNote">本地聚合看板，不保存专家个人信息</span>
+    </footer>
+
+    <script src="./assets/app.js"></script>
+  </body>
+</html>
