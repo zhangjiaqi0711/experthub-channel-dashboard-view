@@ -17,6 +17,7 @@ const PROTECTED_MODE =
 const STATIC_MODE = PUBLIC_MODE || PROTECTED_MODE;
 const DATA_URL = PUBLIC_MODE ? "./data/dashboard.json" : "/api/data";
 const STATUS_URL = STATIC_MODE ? null : "/api/status";
+const ACCESS_SESSION_KEY = "experthub-dashboard-access";
 
 const OFFICIAL_FIELDS = [
   "金融与会计",
@@ -607,8 +608,26 @@ function bindEvents() {
 }
 
 bindEvents();
-if (PROTECTED_MODE) {
+async function unlockProtectedDashboard(password) {
+  const data = await decryptDashboard(password);
+  await loadData(data);
+  $("accessPassword").value = "";
+  $("authGate").hidden = true;
+  document.body.classList.remove("protected-locked");
+}
+
+async function setupProtectedMode() {
   document.body.classList.add("protected-locked");
+  const rememberedPassword = sessionStorage.getItem(ACCESS_SESSION_KEY);
+  if (rememberedPassword) {
+    try {
+      await unlockProtectedDashboard(rememberedPassword);
+      return;
+    } catch {
+      sessionStorage.removeItem(ACCESS_SESSION_KEY);
+    }
+  }
+
   $("authGate").hidden = false;
   $("authForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -618,11 +637,9 @@ if (PROTECTED_MODE) {
     button.textContent = "正在验证";
     error.hidden = true;
     try {
-      const data = await decryptDashboard($("accessPassword").value);
-      await loadData(data);
-      $("accessPassword").value = "";
-      $("authGate").hidden = true;
-      document.body.classList.remove("protected-locked");
+      const password = $("accessPassword").value;
+      await unlockProtectedDashboard(password);
+      sessionStorage.setItem(ACCESS_SESSION_KEY, password);
     } catch {
       error.textContent = "密码错误或数据加载失败，请重试。";
       error.hidden = false;
@@ -633,6 +650,10 @@ if (PROTECTED_MODE) {
     }
   });
   $("accessPassword").focus();
+}
+
+if (PROTECTED_MODE) {
+  setupProtectedMode();
 } else {
   loadData().catch((error) => {
     $("statusBanner").hidden = false;
