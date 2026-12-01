@@ -108,7 +108,7 @@ function derivedRows() {
       };
     })
     .filter((row) => {
-      if (!Number.isFinite(row.registered) || row.registered <= 0) {
+      if (!Number.isFinite(row.registered) || row.registered <= 1) {
         return false;
       }
       if (
@@ -136,7 +136,7 @@ function derivedRows() {
 function populateFilters() {
   const dates = state.data.history || [];
   const activePlatforms = state.data.platforms.filter(
-    (item) => Number.isFinite(item.registered) && item.registered > 0,
+    (item) => Number.isFinite(item.registered) && item.registered > 1,
   );
   $("dateFilter").innerHTML = [
     '<option value="latest">最新统计</option>',
