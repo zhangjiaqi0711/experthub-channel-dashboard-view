@@ -511,6 +511,13 @@ td.numeric {
   background: var(--ice);
 }
 
+.field-more {
+  align-self: center;
+  color: var(--subtle);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .detail-panel {
   margin-bottom: 18px;
 }

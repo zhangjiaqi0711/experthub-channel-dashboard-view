@@ -428,6 +428,10 @@ function renderTable(rows) {
             `<span class="field-tag">${escapeHtml(field.name)} ${field.people}</span>`,
         )
         .join("");
+      const remainingFields = Math.max(0, visibleFields.length - 3);
+      const fieldSummary = remainingFields
+        ? `${fields}<span class="field-more">另有${remainingFields}个领域</span>`
+        : fields;
       return `<tr>
         <td><span class="platform-name">${escapeHtml(row.platform)}</span><br><span class="muted">${escapeHtml(
           row.referralCode || "无渠道码",
@@ -437,7 +441,7 @@ function renderTable(rows) {
         <td class="numeric">${formatNumber(row.experts)}</td>
         <td class="numeric"><strong>${formatPercent(row.conversionRate)}</strong></td>
         <td><div class="grade-badges">${gradeBadges(row.grades)}</div></td>
-        <td><div class="field-tags">${fields || '<span class="muted">暂无</span>'}</div></td>
+        <td><div class="field-tags">${fieldSummary || '<span class="muted">暂无</span>'}</div></td>
         <td><button class="text-button detail-button" data-platform="${escapeHtml(
           row.platform,
         )}" type="button">查看</button></td>
