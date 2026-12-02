@@ -111,6 +111,7 @@ function derivedRows() {
       return {
         ...row,
         registered,
+        experts,
         conversionRate:
           Number.isFinite(registered) && registered > 0 && Number.isFinite(experts)
             ? experts / registered
