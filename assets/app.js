@@ -93,6 +93,7 @@ function selectedHistory() {
 
 function derivedRows() {
   const history = selectedHistory();
+  const fieldMode = state.filters.field !== "all";
   return (state.data?.platforms || [])
     .map((row) => {
       let registered = row.registered;
@@ -102,7 +103,11 @@ function derivedRows() {
       if (state.filters.creator !== "all") {
         registered = row.creators?.[state.filters.creator];
       }
-      const experts = row.experts;
+      const selectedField = fieldMode
+        ? row.fields.find((field) => field.name === state.filters.field)
+        : null;
+      const experts = fieldMode ? selectedField?.people ?? 0 : row.experts;
+      if (fieldMode) registered = null;
       return {
         ...row,
         registered,
@@ -113,7 +118,10 @@ function derivedRows() {
       };
     })
     .filter((row) => {
-      if (!Number.isFinite(row.registered) || row.registered <= 1) {
+      if (
+        !fieldMode &&
+        (!Number.isFinite(row.registered) || row.registered <= 1)
+      ) {
         return false;
       }
       if (
@@ -193,10 +201,14 @@ function renderStatus() {
 }
 
 function renderKpis(rows) {
-  const registered = rows.reduce(
-    (sum, row) => sum + (Number.isFinite(row.registered) ? row.registered : 0),
-    0,
-  );
+  const fieldMode = state.filters.field !== "all";
+  const registered = fieldMode
+    ? null
+    : rows.reduce(
+        (sum, row) =>
+          sum + (Number.isFinite(row.registered) ? row.registered : 0),
+        0,
+      );
   const hasExperts = rows.some((row) => Number.isFinite(row.experts));
   const experts = hasExperts
     ? rows.reduce((sum, row) => sum + (Number.isFinite(row.experts) ? row.experts : 0), 0)
@@ -204,7 +216,7 @@ function renderKpis(rows) {
   const conversion = registered > 0 && Number.isFinite(experts) ? experts / registered : null;
   const history = selectedHistory();
   let daily = null;
-  if (history) {
+  if (history && !fieldMode) {
     if (state.filters.platform === "all") {
       daily = Object.values(history.dailyRegistrations || {}).reduce(
         (sum, value) => sum + (Number.isFinite(value) ? value : 0),
@@ -223,7 +235,18 @@ function renderKpis(rows) {
   $("expertsKpi").textContent = formatNumber(experts);
   $("conversionKpi").textContent = formatPercent(conversion);
   $("dailyKpi").textContent = formatNumber(daily);
-  $("dailyKpiCaption").textContent = history?.date || "暂无统计日期";
+  $("registeredKpiCaption").textContent = fieldMode
+    ? "注册数据不含领域维度"
+    : "所选平台累计注册";
+  $("expertsKpiCaption").textContent = fieldMode
+    ? `${state.filters.field}领域去重人数`
+    : "人员总览去重人数";
+  $("conversionKpiCaption").textContent = fieldMode
+    ? "领域筛选下不计算转化率"
+    : "渠道推荐专家 ÷ 推荐码注册";
+  $("dailyKpiCaption").textContent = fieldMode
+    ? "注册数据不含领域维度"
+    : history?.date || "暂无统计日期";
 }
 
 function trendSeries() {
@@ -251,6 +274,15 @@ function trendSeries() {
 }
 
 function renderTrend() {
+  if (state.filters.field !== "all") {
+    $("trendChart").innerHTML =
+      '<div class="empty-state">推荐码注册数据不含领域维度，无法生成该领域注册趋势</div>';
+    $("trendNote").textContent =
+      "领域筛选仅统计该领域的渠道推荐专家人数。";
+    return;
+  }
+  $("trendNote").textContent =
+    "来源：每日“立即更新”生成的TLabel注册快照；同一天重复更新会覆盖当天数据。";
   const values = trendSeries();
   if (!values.length) {
     $("trendChart").innerHTML = '<div class="empty-state">暂无趋势数据</div>';
@@ -310,6 +342,15 @@ function renderTrend() {
 }
 
 function renderRanking(rows) {
+  if (state.filters.field !== "all") {
+    $("rankingChart").innerHTML =
+      '<div class="empty-state">领域筛选下不计算注册转化率</div>';
+    $("rankingNote").textContent =
+      "推荐码注册数据不含一级领域，无法计算该领域转化率。";
+    return;
+  }
+  $("rankingNote").textContent =
+    "仅展示同时存在注册分母和人员数据的平台。";
   const ranked = rows
     .filter((row) => Number.isFinite(row.conversionRate))
     .sort((a, b) => b.conversionRate - a.conversionRate)
@@ -366,10 +407,20 @@ function sortRows(rows) {
 
 function renderTable(rows) {
   const sorted = sortRows(rows);
+  const fieldMode = state.filters.field !== "all";
+  $("registeredColumnHeader").textContent = fieldMode
+    ? "推荐码注册（无领域维度）"
+    : "推荐码注册";
+  $("expertsColumnHeader").textContent = fieldMode
+    ? `${state.filters.field}领域专家`
+    : "渠道推荐专家";
   $("tableCount").textContent = `共 ${sorted.length} 个平台`;
   $("platformTableBody").innerHTML = sorted
     .map((row) => {
-      const fields = row.fields
+      const visibleFields = fieldMode
+        ? row.fields.filter((field) => field.name === state.filters.field)
+        : row.fields;
+      const fields = visibleFields
         .slice(0, 3)
         .map(
           (field) =>

@@ -68,17 +68,17 @@
         <article class="kpi kpi-primary">
           <span>推荐码注册人数</span>
           <strong id="registeredKpi">—</strong>
-          <small>所选平台累计注册</small>
+          <small id="registeredKpiCaption">所选平台累计注册</small>
         </article>
         <article class="kpi">
           <span>渠道推荐专家</span>
           <strong id="expertsKpi">—</strong>
-          <small>人员总览去重人数</small>
+          <small id="expertsKpiCaption">人员总览去重人数</small>
         </article>
         <article class="kpi">
           <span>注册→专家转化率</span>
           <strong id="conversionKpi">—</strong>
-          <small>渠道推荐专家 ÷ 推荐码注册</small>
+          <small id="conversionKpiCaption">渠道推荐专家 ÷ 推荐码注册</small>
         </article>
         <article class="kpi">
           <span>当日新增注册</span>
@@ -100,7 +100,7 @@
             </div>
           </div>
           <div id="trendChart" class="chart" aria-label="注册趋势图"></div>
-          <p class="chart-note">
+          <p id="trendNote" class="chart-note">
             来源：每日“立即更新”生成的TLabel注册快照；同一天重复更新会覆盖当天数据。
           </p>
         </article>
@@ -113,7 +113,9 @@
             </div>
           </div>
           <div id="rankingChart" class="ranking-chart"></div>
-          <p class="chart-note">仅展示同时存在注册分母和人员数据的平台。</p>
+          <p id="rankingNote" class="chart-note">
+            仅展示同时存在注册分母和人员数据的平台。
+          </p>
         </article>
       </section>
 
@@ -131,8 +133,8 @@
               <tr>
                 <th data-sort="platform">平台</th>
                 <th data-sort="fieldDirection">平台方向</th>
-                <th data-sort="registered">推荐码注册</th>
-                <th data-sort="experts">渠道推荐专家</th>
+                <th id="registeredColumnHeader" data-sort="registered">推荐码注册</th>
+                <th id="expertsColumnHeader" data-sort="experts">渠道推荐专家</th>
                 <th data-sort="conversionRate">转化率</th>
                 <th>领域评分等级（按领域计次）</th>
                 <th>一级领域</th>
@@ -173,6 +175,6 @@
       <span id="sourceNote">本地聚合看板，不保存专家个人信息</span>
     </footer>
 
-    <script src="./assets/app.js?v=9f650ec47b70"></script>
+    <script src="./assets/app.js?v=dca2e6440f7f"></script>
   </body>
 </html>
