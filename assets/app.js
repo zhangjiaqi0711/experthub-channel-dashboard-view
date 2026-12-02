@@ -17,7 +17,7 @@ const PROTECTED_MODE =
 const STATIC_MODE = PUBLIC_MODE || PROTECTED_MODE;
 const DATA_URL = PUBLIC_MODE ? "./data/dashboard.json" : "/api/data";
 const STATUS_URL = STATIC_MODE ? null : "/api/status";
-const ACCESS_SESSION_KEY = "experthub-dashboard-access";
+const ACCESS_STORAGE_KEY = "experthub-dashboard-access";
 
 const OFFICIAL_FIELDS = [
   "金融与会计",
@@ -629,13 +629,13 @@ async function unlockProtectedDashboard(password) {
 
 async function setupProtectedMode() {
   document.body.classList.add("protected-locked");
-  const rememberedPassword = sessionStorage.getItem(ACCESS_SESSION_KEY);
+  const rememberedPassword = localStorage.getItem(ACCESS_STORAGE_KEY);
   if (rememberedPassword) {
     try {
       await unlockProtectedDashboard(rememberedPassword);
       return;
     } catch {
-      sessionStorage.removeItem(ACCESS_SESSION_KEY);
+      localStorage.removeItem(ACCESS_STORAGE_KEY);
     }
   }
 
@@ -650,7 +650,7 @@ async function setupProtectedMode() {
     try {
       const password = $("accessPassword").value;
       await unlockProtectedDashboard(password);
-      sessionStorage.setItem(ACCESS_SESSION_KEY, password);
+      localStorage.setItem(ACCESS_STORAGE_KEY, password);
     } catch {
       error.textContent = "密码错误或数据加载失败，请重试。";
       error.hidden = false;
