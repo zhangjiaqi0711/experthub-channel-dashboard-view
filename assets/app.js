@@ -106,7 +106,10 @@ function derivedRows() {
       const selectedField = fieldMode
         ? row.fields.find((field) => field.name === state.filters.field)
         : null;
-      const experts = fieldMode ? selectedField?.people ?? 0 : row.experts;
+      let experts = fieldMode ? selectedField?.people ?? 0 : row.experts;
+      if (history && state.filters.date !== "latest" && !fieldMode) {
+        experts = historyPlatformValue(history, row.platform, "experts");
+      }
       if (fieldMode) registered = null;
       return {
         ...row,
