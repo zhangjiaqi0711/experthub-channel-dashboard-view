@@ -96,6 +96,12 @@ function derivedRows() {
   const fieldMode = state.filters.field !== "all";
   return (state.data?.platforms || [])
     .map((row) => {
+      const historicalQuality =
+        state.filters.date !== "latest"
+          ? state.data?.qualityHistory?.[state.filters.date]?.[row.platform]
+          : null;
+      const fields = historicalQuality?.fields || row.fields || [];
+      const grades = historicalQuality?.grades || row.grades || {};
       let registered = row.registered;
       if (history && state.filters.date !== "latest") {
         registered = historyPlatformValue(history, row.platform, "registrations");
@@ -104,7 +110,7 @@ function derivedRows() {
         registered = row.creators?.[state.filters.creator];
       }
       const selectedField = fieldMode
-        ? row.fields.find((field) => field.name === state.filters.field)
+        ? fields.find((field) => field.name === state.filters.field)
         : null;
       let experts = fieldMode ? selectedField?.people ?? 0 : row.experts;
       if (history && state.filters.date !== "latest" && !fieldMode) {
@@ -113,6 +119,9 @@ function derivedRows() {
       if (fieldMode) registered = null;
       return {
         ...row,
+        fields,
+        grades,
+        qualityAsOf: historicalQuality?.qualityAsOf || row.qualityAsOf,
         registered,
         experts,
         conversionRate:
@@ -458,7 +467,7 @@ function renderTable(rows) {
 }
 
 function showDetail(platformName) {
-  const row = state.data.platforms.find((item) => item.platform === platformName);
+  const row = derivedRows().find((item) => item.platform === platformName);
   if (!row) return;
   $("detailPanel").hidden = false;
   $("detailTitle").textContent =
